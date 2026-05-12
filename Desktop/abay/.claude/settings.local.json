@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -rE \"\\(apikey|api_key|password|secret\\)\\\\s*[:=]\\\\s*['\\\\\"][^$\\\\{<][^'\\\\\"]{3,}\" /home/wrld/Documents/aiu/java/abay/src/)",
+      "Bash(grep -rn \"apiKey\\\\s*=\\\\s*\\\\\"[^$]\" /home/wrld/Documents/aiu/java/abay/src/)",
+      "Bash(xargs ls)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(python3 -m json.tool)",
+      "Bash(docker compose rm *)",
+      "Bash(docker compose up *)",
+      "Bash(docker compose ps *)",
+      "Bash(docker compose *)",
+      "Bash(python3 -c \"import bcrypt; print\\(bcrypt.hashpw\\(b'password123', bcrypt.gensalt\\(10\\)\\).decode\\(\\)\\)\")",
+      "Bash(python3 -c \"import crypt; print\\('no bcrypt'\\)\")"
+    ]
+  }
+}

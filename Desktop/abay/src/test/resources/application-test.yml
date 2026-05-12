@@ -1,0 +1,57 @@
+spring:
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    locations: classpath:db/changelog/migrations
+
+app:
+  jwt:
+    secret: test-secret-key-minimum-32-characters-for-hmac
+    access-token-expiration: 3600000
+    refresh-token-expiration: 86400000
+
+  llm:
+    default-provider: openai
+    encryption-key: test-encryption-key-exactly-32chars
+    openai:
+      base-url: http://localhost:9999
+      api-key: test-key
+      default-model: gpt-4o-mini
+      temperature: 0.7
+      max-tokens: 100
+      timeout: 5s
+    ollama:
+      base-url: http://localhost:11434
+      default-model: llama3.2
+      temperature: 0.7
+      max-tokens: 100
+      timeout: 5s
+
+  rate-limit:
+    guest: 5
+    user: 50
+    editor: 200
+    admin: -1
+
+  redis:
+    cache-ttl: 3600
+    rate-limit-prefix: "rate:user:"
+    ai-cache-prefix: "ai:cache:"
+    llm-config-key: "config:llm:current"
+    refresh-token-prefix: "auth:refresh:"
+
+  kafka:
+    topics:
+      ai-tasks: ai.tasks.test
+      ai-tasks-dlq: ai.tasks.test.DLT
+      audit-events: audit.events.test
+      audit-events-dlq: audit.events.test.DLT
+
+logging:
+  level:
+    com.university.blog: WARN
+    root: WARN

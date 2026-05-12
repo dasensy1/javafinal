@@ -1,0 +1,135 @@
+spring:
+  application:
+    name: ai-blog-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:blogdb}
+    username: ${POSTGRES_USER:bloguser}
+    password: ${POSTGRES_PASSWORD:blogpass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+
+  flyway:
+    enabled: true
+    locations: classpath:db/changelog/migrations
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redispass}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: blog-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.university.blog.kafka.message"
+    listener:
+      ack-mode: manual
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:changeme-use-strong-secret-in-production-min-32-chars-here}
+    access-token-expiration: 86400000   # 24h in ms
+    refresh-token-expiration: 2592000000 # 30d in ms
+
+  llm:
+    default-provider: ${LLM_PROVIDER:openai}
+    encryption-key: ${LLM_ENCRYPTION_KEY:changeme-aes-256-key-exactly-32c}
+    openai:
+      base-url: https://api.openai.com/v1
+      api-key: ${OPENAI_API_KEY:}
+      default-model: gpt-4o-mini
+      temperature: 0.7
+      max-tokens: 1000
+      timeout: 30s
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      default-model: llama3.2
+      temperature: 0.7
+      max-tokens: 1000
+      timeout: 60s
+
+  rate-limit:
+    guest: 5
+    user: 50
+    editor: 200
+    admin: -1  # unlimited
+
+  redis:
+    cache-ttl: 3600       # 1 hour in seconds
+    rate-limit-prefix: "rate:user:"
+    ai-cache-prefix: "ai:cache:"
+    llm-config-key: "config:llm:current"
+    refresh-token-prefix: "auth:refresh:"
+
+  kafka:
+    topics:
+      ai-tasks: ai.tasks
+      ai-tasks-dlq: ai.tasks.DLT
+      audit-events: audit.events
+      audit-events-dlq: audit.events.DLT
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.university.blog: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
